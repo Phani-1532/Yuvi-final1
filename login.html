@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Mini Ethereum Wallet - Login</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-logo">🦊 MiniWallet</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="wallet.html" id="walletLink">Wallet</a>
+      <a href="about.html">About</a>
+    </div>
+  </nav>
+  <div class="main-container">
+    <div class="glass-card auth-card">
+      <h1>Login to MiniWallet</h1>
+      <p>Enter your credentials to access your wallet.</p>
+      <div class="form-group">
+        <input type="email" id="emailInput" placeholder="Enter your email" aria-invalid="false" aria-describedby="email-error-message">
+        <div id="email-error-message" class="validation-error" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <input type="password" id="passwordInput" placeholder="Enter your password" aria-invalid="false" aria-describedby="password-error-message">
+        <div id="password-error-message" class="validation-error" role="alert"></div>
+      </div>
+      <button id="loginBtn">Login</button>
+      <p id="loginStatus"></p>
+      <hr>
+      <p class="auth-switch">Don't have a wallet? <a href="create.html">Create a new one</a>.</p>
+    </div>
+  </div>
+  <div id="toast-container"></div>
+  <script>
+    if (!sessionStorage.getItem('miniWalletSessionKey')) {
+      document.getElementById('walletLink').classList.add('disabled');
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value;
+      const password = document.getElementById("passwordInput").value;
+      const loginStatus = document.getElementById("loginStatus");
+
+      try {
+        const response = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          window.location.href = "send.html";
+        } else {
+          loginStatus.textContent = data.message || "Login failed";
+        }
+      } catch (error) {
+        loginStatus.textContent = "An error occurred. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
